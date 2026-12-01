@@ -1,0 +1,110 @@
+"""
+This program harvests a 32x32 with the maximum number of drones (32). This is the hay description:
+
+
+
+Grassland
+
+The default ground. Grass will automatically grow on it.
+
+"""
+
+
+
+
+#size of the farm
+SIZE = 32
+
+
+# prepare one column for grass
+def prepare_column():
+	# Go through all tiles
+	for i in range(SIZE):
+		# Harvest if ready
+		if can_harvest():
+			harvest()
+		# till ground if needed to switch it to grass
+		if get_ground_type() == Grounds.Soil:
+			till()
+		move(North)
+
+
+# Prepare the entire farm
+def prepare_farm():
+	# Track active drones
+	drones = []
+	# Go through each size
+	for i in range(SIZE):
+		# Spawn drones when possible
+		if i < SIZE - 1 and num_drones() < max_drones():
+			drone = spawn_drone(prepare_column)
+			# Save successful drones
+			if drone != None:
+				drones.append(drone)
+			else:
+				prepare_column()
+		else:
+			# Main drone handles column
+			prepare_column()
+		move(East)
+		
+	# Wait for preparation to finish
+	for drone in drones:
+		wait_for(drone)
+
+
+# Harvest one column forever
+def harvest_column():
+	# non stop
+	while True:
+		harvest()
+		move(North)
+
+
+# Harvest the entire farm
+def harvest_farm():
+
+	# Assign columns to drones
+	for i in range(SIZE - 1):
+		# Check available drone slots
+		if num_drones() < max_drones():
+			# Start harvesting this column
+			spawn_drone(harvest_column)
+		move(East)
+	# Main drone 
+	harvest_column()
+
+
+# Move to a specific position
+def go_to(x_target, y_target):
+	# Move horizontally
+	while get_pos_x() != x_target:
+		x = get_pos_x()
+		# Calculate shortest X distance
+		east = (x_target - x) % SIZE
+		west = (x - x_target) % SIZE
+		if east <= west:
+			move(East)
+		else:
+			move(West)
+
+	# Move vertically
+	while get_pos_y() != y_target:
+		y = get_pos_y()
+		# Calculate shortest Y distance
+		north = (y_target - y) % SIZE
+		south = (y - y_target) % SIZE
+		if north <= south:
+			move(North)
+		else:
+			move(South)
+
+
+# Return to starting position
+go_to(0, 0)
+
+# Prepare all columns
+prepare_farm()
+
+# Start infinite harvesting
+harvest_farm()
