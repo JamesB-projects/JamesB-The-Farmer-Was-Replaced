@@ -1,0 +1,26 @@
+# Move to target coordinates
+def GoTo(X, Y):
+
+	# Move east if needed
+	if get_pos_x() < X:
+		for K in range(X - get_pos_x()):
+			if can_move(East):
+				move(East)
+
+	# Move west if needed
+	elif get_pos_x() > X:
+		for K in range(get_pos_x() - X):
+			if can_move(West):
+				move(West)
+
+	# Move north if needed
+	if get_pos_y() < Y:
+		for J in range(Y - get_pos_y()):
+			if can_move(North):
+				move(North)
+
+	# Move south if needed
+	elif get_pos_y() > Y:
+		for J in range(get_pos_y() - Y):
+			if can_move(South):
+				move(South)
