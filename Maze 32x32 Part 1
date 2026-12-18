@@ -113,6 +113,7 @@ for k in range(10000):
 		break
 
 	# Create the maze
+	harvest()
 	plant(Entities.Bush)
 	use_item(Items.Weird_Substance, substance)
 
