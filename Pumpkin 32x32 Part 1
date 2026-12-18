@@ -1,1 +1,58 @@
+#This file name is FinalPump
 
+import Pumpkin
+import GenForPumk
+
+# Prepare the farm
+GenForPumk.reset()
+GenForPumk.Havry()
+
+
+def Run_Pumpkin():
+	# Find the current section
+	X = get_pos_x() // 4
+	Y = get_pos_y() // 4
+
+	# Grow pumpkins
+	Pumpkin.pumky(X, Y)
+
+
+# Repeat the farming cycle
+for k in range(1000):
+
+	GenForPumk.reset()
+
+	# Store active drones
+	drones = []
+
+	# Loop through each section
+	for X in range(8):
+		for Y in range(8):
+
+			# Wait for a free drone
+			while num_drones() >= max_drones():
+				pass
+
+			# Move to the section
+			GenForPumk.GoTo(X * 4, Y * 4)
+
+			# Spawn a drone
+			drone = spawn_drone(Run_Pumpkin)
+
+			if drone != None:
+				drones.append(drone)
+
+			else:
+				Run_Pumpkin()
+
+	# Wait for all drones
+	for drone in drones:
+		wait_for(drone)
+		GenForPumk.GoTo(0, 0)
+
+	# Harvest the giant pumpkin
+	if can_harvest():
+		harvest()
+
+	# Reset the farm
+	GenForPumk.reset()
