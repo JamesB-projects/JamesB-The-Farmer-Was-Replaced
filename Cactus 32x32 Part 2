@@ -1,1 +1,208 @@
+SIZE = get_world_size()
 
+
+# Move to target coordinates
+def GoTo(X, Y):
+
+	# Find shortest horizontal path
+	dx = (X - get_pos_x()) % SIZE
+
+	if dx <= SIZE - dx:
+		for i in range(dx):
+			move(East)
+	else:
+		for i in range(SIZE - dx):
+			move(West)
+
+	# Find shortest vertical path
+	dy = (Y - get_pos_y()) % SIZE
+
+	if dy <= SIZE - dy:
+		for i in range(dy):
+			move(North)
+	else:
+		for i in range(SIZE - dy):
+			move(South)
+
+
+# Reset position
+def starter():
+	GoTo(0, 0)
+
+
+# Harvest a column
+def harvest_it_all():
+
+	for y in range(SIZE):
+		harvest()
+		move(North)
+
+
+# Plant a column of cactus
+def Plant_Row():
+
+	for y in range(SIZE):
+
+		harvest()
+
+		# Prepare the soil
+		if get_ground_type() == Grounds.Grassland:
+			till()
+
+		plant(Entities.Cactus)
+		move(North)
+
+
+# Run a task on every column
+def Run_On_Every_Column(task):
+
+	starter()
+	drones = []
+
+	for x in range(SIZE):
+
+		# Spawn a drone
+		drone = spawn_drone(task)
+
+		if drone != None:
+			drones.append(drone)
+		else:
+			task()
+
+		# Move to next column
+		GoTo((x + 1) % SIZE, 0)
+
+	# Wait for all drones
+	for drone in drones:
+		wait_for(drone)
+
+
+# Harvest the entire farm
+def Havry():
+	Run_On_Every_Column(harvest_it_all)
+
+
+# Plant the entire farm
+def Full_PLant():
+	Run_On_Every_Column(Plant_Row)
+
+
+# Sort cactus in both directions
+def Sort_Line(forward, backward):
+
+	# Set sorting bounds
+	lo = 0
+	hi = SIZE - 1
+
+	while lo < hi:
+
+		changed = False
+		safe = True
+		a = measure()
+
+		# Sort forward
+		for i in range(hi - lo):
+
+			b = measure(forward)
+
+			# Check for missing cactus
+			if a == None or b == None:
+				changed = True
+				safe = False
+				a = b
+
+			# Swap if out of order
+			elif a > b:
+				swap(forward)
+				changed = True
+			else:
+				a = b
+
+			move(forward)
+
+		# Stop if sorted
+		if not changed:
+			return
+
+		# Shrink upper bound
+		if safe:
+			hi -= 1
+			if hi <= lo:
+				return
+			move(backward)
+
+		changed = False
+		safe = True
+		a = measure()
+
+		# Sort backward
+		for i in range(hi - lo):
+
+			b = measure(backward)
+
+			# Check for missing cactus
+			if a == None or b == None:
+				changed = True
+				safe = False
+				a = b
+
+			# Swap if out of order
+			elif a < b:
+				swap(backward)
+				changed = True
+			else:
+				a = b
+
+			move(backward)
+
+		# Stop if sorted
+		if not changed:
+			return
+
+		# Shrink lower bound
+		if safe:
+			lo += 1
+			if lo >= hi:
+				return
+			move(forward)
+
+
+# Sort horizontally
+def Sort_Row():
+	Sort_Line(East, West)
+
+
+# Sort vertically
+def Sort_Column():
+	Sort_Line(North, South)
+
+
+# Sort every row
+def Sort_All_Rows():
+
+	starter()
+	drones = []
+
+	for y in range(SIZE):
+
+		GoTo(0, y)
+
+		# Spawn sorting drones
+		drone = spawn_drone(Sort_Row)
+
+		if drone != None:
+			drones.append(drone)
+		else:
+			Sort_Row()
+
+	# Wait for all drones
+	for drone in drones:
+		wait_for(drone)
+
+
+# Sort the entire farm
+def IDK():
+
+	Sort_All_Rows()
+	Run_On_Every_Column(Sort_Column)
+	starter()
