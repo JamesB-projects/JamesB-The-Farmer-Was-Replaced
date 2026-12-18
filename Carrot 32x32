@@ -1,6 +1,6 @@
 """ 
 
-This program harvests a 32x32 field with the maximum number of drones (32). This is the hay description:   
+This program harvests a 32x32 field with the maximum number of drones (32). This is the carrot description:   
 
 
 Before you can plant carrots with plant(Entities.Carrot), you have to till the soil. This will change the ground to Grounds.Soil.
