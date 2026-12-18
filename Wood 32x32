@@ -1,0 +1,115 @@
+
+
+
+
+
+
+
+SIZE = 32
+
+
+# Clear a column
+def HarvSoil():
+	for J in range(SIZE):
+		harvest()
+		move(North)
+
+
+# Clear the entire farm
+def HavrySoil():
+	for I in range(SIZE):
+
+		# Spawn available drones
+		if num_drones() < max_drones():
+			spawn_drone(HarvSoil)
+		else:
+			HarvSoil()
+
+		move(East)
+
+
+# Grow and harvest wood
+def Harv():
+	k = 0
+
+	for J in range(100000):
+		harvest()
+
+		# Alternate bushes and trees
+		if k % 2 == 1:
+			plant(Entities.Bush)
+		else:
+			use_item(Items.Water)
+			plant(Entities.Tree)
+
+		k += 1
+		move(North)
+
+
+# Farm wood across the map
+def Havry():
+	for I in range(SIZE):
+
+		# Spawn farming drones
+		if num_drones() < max_drones():
+			spawn_drone(Harv)
+		else:
+			Harv()
+
+		# Offset the next column
+		move(North)
+		move(East)
+
+
+# Move to target coordinates
+def GoTo(X, Y):
+	while get_pos_x() != X or get_pos_y() != Y:
+
+		# Get current position
+		x = get_pos_x()
+		y = get_pos_y()
+
+		# Find horizontal distances
+		East_Distance = (X - x) % SIZE
+		West_Distance = (x - X) % SIZE
+
+		if x != X:
+			if East_Distance <= West_Distance:
+				move(East)
+			else:
+				move(West)
+
+		# Find vertical distances
+		North_Distance = (Y - y) % SIZE
+		South_Distance = (y - Y) % SIZE
+
+		if y != Y:
+			if North_Distance <= South_Distance:
+				move(North)
+			else:
+				move(South)
+
+
+# Reset position
+def reset():
+	GoTo(0, 0)
+
+
+# Clear the farm
+reset()
+HavrySoil()
+
+# Wait for harvesting drones
+while num_drones() > 1:
+	pass
+
+# Start wood farming
+reset()
+Havry()
+
+# Wait for farming drones
+while num_drones() > 1:
+	pass
+
+# Return to start
+reset()
