@@ -1,1 +1,204 @@
-#This file name is MazeFinal
+#This file name is MazeHelp
+
+import MazeGen
+
+# Maze timing settings
+HOME_WAIT_BASE = 1000
+HOME_WAIT_PER_MOVE = 50
+MAX_MAZE_SECONDS = 30
+
+# Drone starting positions
+positions = [
+	(3,4),(3,10),(3,18),(3,26),
+	(7,2),(7,6),(7,14),(7,22),(7,29),
+	(11,4),(11,10),(11,18),(11,26),
+	(15,2),(15,6),(15,14),(15,18),
+	(15,22),(15,29),
+	(19,4),(19,10),(19,18),(19,26),
+	(23,2),(23,6),(23,14),(23,22),(23,29),
+	(27,4),(27,10),(27,18),(27,26)
+]
+
+
+# Find the closer point
+def Closest(P1, P2, z, m):
+	d1 = (P1[0] - z)**2 + (P1[1] - m)**2
+	d2 = (P2[0] - z)**2 + (P2[1] - m)**2
+
+	if d1 < d2:
+		return P1
+	elif d2 < d1:
+		return P2
+	else:
+		return P1
+
+
+# Find the closest of three points
+def ThreeClosest(P1, P2, P3, z, m):
+	d1 = (P1[0] - z)**2 + (P1[1] - m)**2
+	d2 = (P2[0] - z)**2 + (P2[1] - m)**2
+	d3 = (P3[0] - z)**2 + (P3[1] - m)**2
+
+	smallest = min(d1, d2, d3)
+
+	result = []
+
+	# Store closest points
+	if d1 == smallest:
+		result.append(P1)
+	if d2 == smallest:
+		result.append(P2)
+	if d3 == smallest:
+		result.append(P3)
+
+	return result
+
+
+# Solve the maze
+def solveMaze():
+
+	# Save starting position
+	Xog = get_pos_x()
+	Yog = get_pos_y()
+
+	# Track moves and visited tiles
+	PrevousMoves = []
+	Visited = {}
+	moves = 0
+
+	start_time = get_time()
+
+	while get_entity_type() == Entities.Hedge or get_entity_type() == Entities.Treasure:
+
+		# Reset after timeout
+		if get_time() - start_time >= MAX_MAZE_SECONDS:
+			harvest()
+			break
+
+		PossibleMoves = []
+
+		X = get_pos_x()
+		Y = get_pos_y()
+
+		# Harvest treasure
+		if get_entity_type() == Entities.Treasure:
+			harvest()
+			break
+
+		# Find treasure location
+		Target = measure()
+
+		if Target == None:
+			break
+
+		TX, TY = Target
+
+		# Mark current tile
+		Visited[(X,Y)] = True
+
+		# Find unvisited paths
+		if can_move(North) == True and not ((X,Y+1) in Visited):
+			PossibleMoves.append((X,Y+1))
+
+		if can_move(East) == True and not ((X+1,Y) in Visited):
+			PossibleMoves.append((X+1,Y))
+
+		if can_move(South) == True and not ((X,Y-1) in Visited):
+			PossibleMoves.append((X,Y-1))
+
+		if can_move(West) == True and not ((X-1,Y) in Visited):
+			PossibleMoves.append((X-1,Y))
+
+		# Backtrack at a dead end
+		if len(PossibleMoves) == 0:
+
+			if len(PrevousMoves) == 0:
+				break
+
+			NextX, NextY = PrevousMoves.pop()
+
+		else:
+			PrevousMoves.append((X,Y))
+
+			# Choose the closest path
+			if len(PossibleMoves) == 1:
+				NextX, NextY = PossibleMoves[0]
+
+			elif len(PossibleMoves) == 2:
+				NextX, NextY = Closest(
+					PossibleMoves[0],
+					PossibleMoves[1],
+					TX, TY
+				)
+
+			else:
+				NextX, NextY = ThreeClosest(
+					PossibleMoves[0],
+					PossibleMoves[1],
+					PossibleMoves[2],
+					TX, TY
+				)[0]
+
+		# Move to next tile
+		if NextX > X:
+			move(East)
+		elif NextX < X:
+			move(West)
+		elif NextY > Y:
+			move(North)
+		elif NextY < Y:
+			move(South)
+
+		moves += 1
+
+	# Wait for maze removal
+	while get_entity_type() == Entities.Hedge or get_entity_type() == Entities.Treasure:
+
+		if get_time() - start_time >= MAX_MAZE_SECONDS:
+			harvest()
+			break
+
+	# Return to starting position
+	if get_entity_type() != Entities.Hedge and get_entity_type() != Entities.Treasure:
+		MazeGen.GoTo(Xog, Yog)
+
+	return moves
+
+
+# Wait for a new maze
+def waitForMaze():
+
+	while get_entity_type() != Entities.Hedge and get_entity_type() != Entities.Treasure:
+		pass
+
+	return solveMaze()
+
+
+# Keep workers running
+def worker():
+	while True:
+		waitForMaze()
+
+
+# Spawn all 31 workers
+def spawnAll():
+	for Z in range(31):
+		X, Y = positions[Z]
+		MazeGen.GoTo(X, Y)
+		spawn_drone(worker)
+
+	# Move main drone into position
+	X, Y = positions[31]
+	MazeGen.GoTo(X, Y)
+
+
+# Wait for drones to return
+def waitForHome(moves):
+
+	# Calculate wait time
+	wait = HOME_WAIT_BASE + moves * HOME_WAIT_PER_MOVE
+
+	start = get_tick_count()
+
+	while get_tick_count() - start < wait:
+		pass
