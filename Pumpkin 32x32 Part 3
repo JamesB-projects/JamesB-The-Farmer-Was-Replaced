@@ -1,1 +1,66 @@
+#This file name is GenForPumk
 
+SIZE = 32
+
+
+# Harvest and till a column
+def Harv():
+	for J in range(SIZE):
+		harvest()
+
+		if get_ground_type() == Grounds.Grassland:
+			till()
+
+		move(North)
+
+
+# Harvest the entire farm
+def Havry():
+	for I in range(SIZE):
+
+		# Spawn available drones
+		if num_drones() < max_drones():
+			spawn_drone(Harv)
+		else:
+			Harv()
+
+		move(East)
+
+
+# Move to target coordinates
+def GoTo(X, Y):
+
+	while get_pos_x() != X or get_pos_y() != Y:
+
+		# Get current position
+		x = get_pos_x()
+		y = get_pos_y()
+
+		# Calculate horizontal distances
+		East_Distance = (X - x) % SIZE
+		West_Distance = (x - X) % SIZE
+
+		# Move the shortest way
+		if x != X:
+
+			if East_Distance <= West_Distance:
+				move(East)
+			else:
+				move(West)
+
+		# Calculate vertical distances
+		North_Distance = (Y - y) % SIZE
+		South_Distance = (y - Y) % SIZE
+
+		# Move the shortest way
+		if y != Y:
+
+			if North_Distance <= South_Distance:
+				move(North)
+			else:
+				move(South)
+
+
+# Return to starting position
+def reset():
+	GoTo(0, 0)
