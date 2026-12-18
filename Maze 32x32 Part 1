@@ -1,1 +1,30 @@
 
+
+import MazeGen
+import MazeHelp
+
+# Clear starting tile
+harvest()
+
+# Spawn all drones
+MazeHelp.spawnAll()
+
+# Repeat maze cycle
+for k in range(10000):
+
+	# Calculate maze cost
+	substance = get_world_size() * 2**(num_unlocked(Unlocks.Mazes) - 1)
+
+	# Stop if not enough substance
+	if num_items(Items.Weird_Substance) < substance:
+		break
+
+	# Create the maze
+	plant(Entities.Bush)
+	use_item(Items.Weird_Substance, substance)
+
+	# Solve the maze
+	moves = MazeHelp.solveMaze()
+
+	# Wait for drones to return
+	MazeHelp.waitForHome(moves)
