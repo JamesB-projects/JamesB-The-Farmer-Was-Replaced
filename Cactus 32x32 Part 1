@@ -1,0 +1,22 @@
+import CACTUSFINISHED
+
+# Equip purple hat
+change_hat(Hats.Purple_Hat)
+
+# Repeat farming cycle
+for x in range(10000):
+
+	# Prepare the farm
+	CACTUSFINISHED.starter()
+
+	# Plant cactus
+	CACTUSFINISHED.Full_PLant()
+
+	# Reset position
+	CACTUSFINISHED.starter()
+
+	# Run cactus routine
+	CACTUSFINISHED.IDK()
+
+	# Harvest cactus
+	harvest()
