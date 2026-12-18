@@ -1,1 +1,292 @@
+import SnakeGen
 
+# Set up the snake
+set_world_size(24)
+change_hat(Hats.Dinosaur_Hat)
+
+exicute = False
+SIZE = get_world_size()
+
+X = get_pos_x()
+Y = get_pos_y()
+
+# Track previous positions
+PrevousMoves = []
+Visited = []
+
+# Track length and apple position
+lengthy = 0
+TX = None
+TY = None
+
+
+# Find the closer point
+def Closest(P1, P2, z, m):
+	d1 = (P1[0] - z)**2 + (P1[1] - m)**2
+	d2 = (P2[0] - z)**2 + (P2[1] - m)**2
+
+	if d1 < d2:
+		return P1
+	elif d2 < d1:
+		return P2
+	else:
+		return P1
+
+
+# Find the closest of three points
+def ThreeClosest(P1, P2, P3, z, m):
+	d1 = (P1[0] - z)**2 + (P1[1] - m)**2
+	d2 = (P2[0] - z)**2 + (P2[1] - m)**2
+	d3 = (P3[0] - z)**2 + (P3[1] - m)**2
+
+	smallest = min(d1, d2, d3)
+
+	result = []
+
+	# Store closest points
+	if d1 == smallest:
+		result.append(P1)
+	if d2 == smallest:
+		result.append(P2)
+	if d3 == smallest:
+		result.append(P3)
+
+	return result
+
+
+# Phase 1: Chase apples until 15
+while exicute == False:
+
+	X = get_pos_x()
+	Y = get_pos_y()
+
+	PossibleMoves = []
+
+	# Find the next apple
+	if get_entity_type() == Entities.Apple:
+		Target = measure()
+
+		if Target == None:
+			exicute = True
+			break
+
+		TX, TY = Target
+		lengthy += 1
+
+	# Check phase limit
+	if lengthy >= 15:
+		break
+
+	if TX == None:
+		exicute = True
+		break
+
+	# Track occupied tiles
+	Visited = []
+
+	for I in range(1, len(PrevousMoves)):
+		Visited.append(PrevousMoves[I])
+
+	# Find available moves
+	if can_move(North) and (X,(Y+1)%SIZE) not in Visited:
+		PossibleMoves.append((X,Y+1))
+
+	if can_move(East) and ((X+1)%SIZE,Y) not in Visited:
+		PossibleMoves.append((X+1,Y))
+
+	if can_move(South) and (X,(Y-1+SIZE)%SIZE) not in Visited:
+		PossibleMoves.append((X,Y-1))
+
+	if can_move(West) and ((X-1+SIZE)%SIZE,Y) not in Visited:
+		PossibleMoves.append((X-1,Y))
+
+	# Stop if trapped
+	if len(PossibleMoves) == 0:
+		exicute = True
+		break
+
+	# Choose the closest move
+	elif len(PossibleMoves) == 1:
+		NextX, NextY = PossibleMoves[0]
+
+	elif len(PossibleMoves) == 2:
+		NextX, NextY = Closest(
+			PossibleMoves[0],
+			PossibleMoves[1],
+			TX, TY
+		)
+
+	elif len(PossibleMoves) == 3:
+		NextX, NextY = ThreeClosest(
+			PossibleMoves[0],
+			PossibleMoves[1],
+			PossibleMoves[2],
+			TX, TY
+		)[0]
+
+	elif len(PossibleMoves) == 4:
+		First = ThreeClosest(
+			PossibleMoves[0],
+			PossibleMoves[1],
+			PossibleMoves[2],
+			TX, TY
+		)[0]
+
+		NextX, NextY = Closest(
+			First,
+			PossibleMoves[3],
+			TX, TY
+		)
+
+	# Move toward the apple
+	if NextX > X:
+		Moved = move(East)
+	elif NextX < X:
+		Moved = move(West)
+	elif NextY > Y:
+		Moved = move(North)
+	else:
+		Moved = move(South)
+
+	# Check if movement failed
+	if Moved == False:
+		exicute = True
+		break
+
+	# Update snake body
+	PrevousMoves.append((X,Y))
+
+	while len(PrevousMoves) > lengthy:
+		PrevousMoves.pop(0)
+
+
+# Phase 2: Zigzag cycle with shortcuts
+
+# Create the cycle
+Cycle = [(0,0)]
+
+# Add the first column
+for Y in range(1, SIZE):
+	Cycle.append((0,Y))
+
+# Create the zigzag pattern
+for X in range(1, SIZE):
+	if X % 2 == 1:
+		for Y in range(SIZE-1, 0, -1):
+			Cycle.append((X,Y))
+	else:
+		for Y in range(1, SIZE):
+			Cycle.append((X,Y))
+
+# Complete the cycle
+for X in range(SIZE-1, 0, -1):
+	Cycle.append((X,0))
+
+
+# Store cycle indexes
+CycleIndex = {}
+
+for I in range(len(Cycle)):
+	CycleIndex[Cycle[I]] = I
+
+
+# Follow the cycle until 20 apples
+while lengthy >= 15 and lengthy < 20 and exicute == False:
+
+	X = get_pos_x()
+	Y = get_pos_y()
+
+	CurrentIndex = CycleIndex[(X,Y)]
+
+	PossibleMoves = []
+
+	# Find available directions
+	if can_move(North):
+		PossibleMoves.append((X,(Y+1)%SIZE,North))
+
+	if can_move(East):
+		PossibleMoves.append(((X+1)%SIZE,Y,East))
+
+	if can_move(South):
+		PossibleMoves.append((X,(Y-1+SIZE)%SIZE,South))
+
+	if can_move(West):
+		PossibleMoves.append(((X-1+SIZE)%SIZE,Y,West))
+
+	# Stop if trapped
+	if len(PossibleMoves) == 0:
+		exicute = True
+		break
+
+	BestDistance = len(Cycle)+1
+	Direction = None
+
+	# Find the nearest forward move
+	for P in PossibleMoves:
+
+		NextIndex = CycleIndex[(P[0],P[1])]
+
+		Distance = (NextIndex-CurrentIndex) % len(Cycle)
+
+		if Distance > 0 and Distance < BestDistance:
+			BestDistance = Distance
+			Direction = P[2]
+
+	# Check for a valid direction
+	if Direction == None:
+		exicute = True
+		break
+
+	if move(Direction) == False:
+		exicute = True
+		break
+
+	# Update snake length
+	if get_entity_type() == Entities.Apple:
+		lengthy += 1
+
+
+# Phase 3: Follow the fixed pattern
+while lengthy >= 20 and lengthy < 1000 and exicute == False:
+
+	X = get_pos_x()
+	Y = get_pos_y()
+
+	# Move up the first column
+	if X == 0:
+		if Y < SIZE - 1:
+			Direction = North
+		else:
+			Direction = East
+
+	# Return along the bottom
+	elif Y == 0:
+		Direction = West
+
+	# Move down odd columns
+	elif X % 2 == 1:
+		if Y > 1:
+			Direction = South
+		elif X < SIZE - 1:
+			Direction = East
+		else:
+			Direction = South
+
+	# Move up even columns
+	else:
+		if Y < SIZE - 1:
+			Direction = North
+		else:
+			Direction = East
+
+	# Stop if movement fails
+	if move(Direction) == False:
+		break
+
+	# Update snake length
+	if get_entity_type() == Entities.Apple:
+		lengthy += 1
+
+
+# Collect bones
+change_hat(Hats.Straw_Hat)
