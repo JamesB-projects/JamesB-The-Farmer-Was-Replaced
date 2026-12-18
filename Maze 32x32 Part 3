@@ -1,1 +1,43 @@
-#This file name is MazeFinal
+#This file name is MazeGen
+
+# Move to target coordinates
+def GoTo(X, Y):
+
+	SIZE = get_world_size()
+
+	# Keep coordinates within the map
+	X = X % SIZE
+	Y = Y % SIZE
+
+	while get_pos_x() != X or get_pos_y() != Y:
+
+		# Get current position
+		x = get_pos_x()
+		y = get_pos_y()
+
+		# Find horizontal distances
+		East_Distance = (X - x) % SIZE
+		West_Distance = (x - X) % SIZE
+
+		# Move horizontally
+		if x != X:
+			if East_Distance <= West_Distance:
+				move(East)
+			else:
+				move(West)
+
+		# Find vertical distances
+		North_Distance = (Y - y) % SIZE
+		South_Distance = (y - Y) % SIZE
+
+		# Move vertically
+		if y != Y:
+			if North_Distance <= South_Distance:
+				move(North)
+			else:
+				move(South)
+
+
+# Return to starting position
+def reset():
+	GoTo(0, 0)
