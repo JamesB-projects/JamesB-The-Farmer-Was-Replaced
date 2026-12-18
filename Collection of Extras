@@ -1,0 +1,630 @@
+import General
+ODD = 0
+X= 1
+
+
+
+if X==0:
+	
+	General.Grass()
+	for K in range(100):
+		for I in range(12):
+			move(East)
+			
+			for J in range(12):
+				harvest()
+				
+				move(North)
+				
+
+if X==1:
+
+
+	for K in range(100):
+		for I in range(22):
+			move(East)
+			ODD+=1
+			for J in range(22):
+				harvest()
+				ODD += 1
+				
+				
+				if ODD % 2:
+					plant(Entities.Cactus)
+					
+				else :
+					plant(Entities.Cactus)
+					
+				
+
+				move(North)
+	
+				
+if X==2:
+	harvest()
+	General.Soil()
+	for K in range(100):
+		first_pump+=1
+		for I in range(22):
+			move(East)
+			ODD+=1
+			for J in range(22):
+				if first_pump ==0:
+					harvest()
+				ODD += 1
+			
+					
+				plant(Entities.Pumpkin)
+				
+				if can_harvest() == False:
+					harvest()
+				move(North)
+if X==3:
+	harvest()
+	plant(Entities.Bush)
+substance = get_world_size() * 2**(num_unlocked(Unlocks.Mazes) - 1)
+use_item(Items.Weird_Substance, substance)
+		
+	______________________________________________________________________________________________________________
+
+import General
+allset = False
+
+
+matrix = [
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+]
+
+
+General.reset()
+
+
+
+
+for I in range(22):
+	matrix [I][15] = measure()
+	move(East)
+	
+while allset == False:
+	move(West)
+	allset = True
+	for I in range(22):
+		if matrix [I-1][15] >= matrix [I][15] :
+			harvest()
+			plant(Entities.Cactus)
+			allset = False
+			move(West)
+
+
+_________________________________________________________________________________________________________________________
+
+import f4
+
+set_world_size(8)
+harvest()
+till()
+plant(Entities.Bush)
+
+substance = get_world_size() * 2**(num_unlocked(Unlocks.Mazes) - 1)
+use_item(Items.Weird_Substance, substance)
+
+
+for k in range(1000):
+
+	# Spawn as many drones as possible
+	for d in range(max_drones()):
+		if num_drones() < max_drones():
+			spawn_drone(f4.drone_function)
+
+
+	# Main drone also searches the maze
+	while get_entity_type() == Entities.Hedge:
+		direction = random() * 4
+
+		if direction < 1:
+			move(West)
+
+		elif direction < 2:
+			move(East)
+
+		elif direction < 3:
+			move(North)
+
+		else:
+			move(South)
+
+
+	# Harvest treasure
+	harvest()
+
+
+	# Make a new maze
+	plant(Entities.Bush)
+
+	substance = get_world_size() * 2**(num_unlocked(Unlocks.Mazes) - 1)
+	use_item(Items.Weird_Substance, substance)
+
+_______________________________________________________________________________________________________________________________
+
+SIZE = 32
+
+
+def GoTo(X, Y):
+
+	while get_pos_x() != X or get_pos_y() != Y:
+
+		x = get_pos_x()
+		y = get_pos_y()
+
+
+		# LEFT / RIGHT
+		East_Distance = (X - x) % SIZE
+		West_Distance = (x - X) % SIZE
+
+		if x != X:
+
+			if East_Distance <= West_Distance:
+				move(East)
+
+			else:
+				move(West)
+
+
+		# UP / DOWN
+		North_Distance = (Y - y) % SIZE
+		South_Distance = (y - Y) % SIZE
+
+		if y != Y:
+
+			if North_Distance <= South_Distance:
+				move(North)
+
+			else:
+				move(South)
+
+# Go to 0, 0
+def starter():
+	GoTo(0, 0)
+
+
+# Harvest one column
+def harvest_it_all():
+
+	for y in range(SIZE):
+
+		harvest()
+
+		if y < SIZE - 1:
+			move(North)
+
+
+# Harvest whole field
+def Havry():
+
+	starter()
+
+	for x in range(SIZE):
+
+		if num_drones() < max_drones():
+			spawn_drone(harvest_it_all)
+
+		else:
+			harvest_it_all()
+
+		if x < SIZE - 1:
+			move(East)
+
+
+# Plant one column
+def Plant_Row():
+
+	for y in range(SIZE):
+
+		if get_ground_type() == Grounds.Grassland:
+			till()
+
+		plant(Entities.Cactus)
+
+		if y < SIZE - 1:
+			move(North)
+
+
+# Plant whole field
+def Full_PLant():
+
+	starter()
+
+	for x in range(SIZE - 1):
+
+		spawn_drone(Plant_Row)
+
+		move(East)
+
+	Plant_Row()
+
+
+# Sort one row left -> right
+def Sort_Row():
+
+	done = False
+
+	while done == False:
+
+		done = True
+
+		for x in range(SIZE - 1):
+			
+			if can_harvest():
+	
+				if measure() > measure(East):
+					swap(East)
+					done = False
+
+			else:
+				return
+
+			move(East)
+
+		# Go back to beginning of row
+		move(East)
+
+	# FIXED: get_pos_y needs ()
+
+
+
+# Sort one column bottom -> top
+def Sort_Column():
+
+	done = False
+
+	while done == False:
+
+		done = True
+
+		for y in range(SIZE - 1):
+
+			if can_harvest():
+
+				if measure() > measure(North):
+					swap(North)
+					done = False
+
+			else:
+				return
+
+			move(North)
+
+		# Go back to bottom
+		move(North)
+
+
+# Sort a row, then its matching column
+def IDK():
+
+	for y in range(SIZE - 1):
+
+		spawn_drone(Sort_Row)
+
+		move(North)
+	
+	Sort_Row()
+
+
+	GoTo(0, 0)
+
+
+	for x in range(SIZE - 1):
+
+		spawn_drone(Sort_Column)
+
+		move(East)
+
+	Sort_Column()
+
+# Start sorting
+def starters():
+
+	starter()
+
+	for y in range(SIZE):
+
+		if num_drones() < max_drones():
+			spawn_drone(IDK)
+
+		else:
+			IDK()
+			GoTo(0, y)
+
+		if y < SIZE - 1:
+			move(North)
+
+_____________________________________________________________________________________________________________________
+
+	
+import Kitty
+
+import General
+	
+General.reset()
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.sdrone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.sdrone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.wdrone_function)
+move(East)
+
+
+spawn_drone(Kitty.wdrone_function)
+move(East)
+
+
+spawn_drone(Kitty.wdrone_function)
+move(East)
+
+
+spawn_drone(Kitty.wdrone_function)
+move(East)
+
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+
+spawn_drone(Kitty.wdrone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.wdrone_function)
+move(East)
+
+
+spawn_drone(Kitty.sdrone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+spawn_drone(Kitty.drone_function)
+move(East)
+
+
+
+for k in range(1000):
+	for I in range(22):
+	
+				
+		harvest()
+		plant(Entities.Carrot)
+		use_item(Items.Water)
+		move(North)
+
+_________________________________________________________________________________________________________________________________
+
+def MoveDerection(D):
+	if D == "N":
+		move(North)
+	elif D == "S":
+		move(South)
+	elif D == "E":
+		move(East)
+	elif D == "W":
+		move(West)
+
+
+def RandoDerection(D1=None, D2=None, D3=None):
+
+	# 0 parameters
+	if D1 == None:
+		direction = random() * 4
+
+		if direction < 1:
+			move(North)
+		elif direction < 2:
+			move(South)
+		elif direction < 3:
+			move(East)
+		else:
+			move(West)
+
+	# 2 parameters
+	elif D3 == None:
+		direction = random() * 2
+
+		if direction < 1:
+			MoveDerection(D1)
+		else:
+			MoveDerection(D2)
+
+	# 3 parameters
+	else:
+		direction = random() * 3
+
+		if direction < 1:
+			MoveDerection(D1)
+		elif direction < 2:
+			MoveDerection(D2)
+		else:
+			MoveDerection(D3)
+
+
+def InputsConvert(listy):
+
+	if len(listy) == 4:
+		RandoDerection()
+
+	elif len(listy) == 3:
+		RandoDerection(listy[0], listy[1], listy[2])
+
+	elif len(listy) == 2:
+		RandoDerection(listy[0], listy[1])
+
+____________________________________________________________________________________________________________________________________________________
+
+
+
+def Grass ():
+	for I in range(22):
+		move(East)
+	
+		for J in range(22):
+			move(North)
+		
+			if get_ground_type() != Grounds.Grassland:
+				till()
+			
+def Soil ():
+
+	for I in range(32):
+		move(East)
+	
+		for J in range(32):
+			move(North)
+			harvest()
+			if get_ground_type() != Grounds.Soil:
+				till()
+	
+def reset():
+	for k in range(get_pos_x()):
+		move(West)
+
+	for k in range(get_pos_y()):
+		move(South)
+			
+def Harv ():
+	for I in range(22):
+		move(East)
+
+		for J in range(22):
+			move(North)
+			harvest()
+			
+def GoTo(X, Y):
+
+	if get_pos_x() < X:
+		for K in range(X - get_pos_x()):
+			move(East)
+
+	elif get_pos_x() > X:
+		for K in range(get_pos_x() - X):
+			move(West)
+
+	if get_pos_y() < Y:
+		for J in range(Y - get_pos_y()):
+			move(North)
+
+	elif get_pos_y() > Y:
+		for J in range(get_pos_y() - Y):
+			move(South)
+
+_____________________________________________________________________________________________________________________________________________________
+
+import derectiiioion
+
+def Max_Maze(matrix):
+	x, y = get_pos_x(), get_pos_y()
+	plant(Entities.Bush)
+	substance = get_world_size() * 2**(num_unlocked(Unlocks.Mazes) - 1)
+	use_item(Items.Weird_Substance, substance)
+	dereceies = [] 
+	
+
+	for k in range(1000):	
+		x, y = get_pos_x(), get_pos_y()
+		matrix[x][y] = 2
+		if can_move(North) == False:
+			matrix[x][y+1] = 1
+		elif matrix[x][y+1] != 2:
+			dereceies.append("N")
+
+		if can_move(East) == False:
+			matrix[x+1][y] = 1
+		elif matrix[x+1][y] != 2:
+			dereceies.append("E")
+
+		if can_move(South) == False:
+			matrix[x][y-1] = 1
+		elif matrix[x][y-1] != 2:
+			dereceies.append("S")
+
+		if can_move(West) == False:
+			matrix[x-1][y] = 1
+		elif matrix[x-1][y] != 2:
+			dereceies.append("W")
+
+		derectiiioion.InputsConvert(dereceies)
+	
