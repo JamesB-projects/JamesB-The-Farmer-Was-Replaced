@@ -1,3 +1,105 @@
+""" 
+
+This program harvests a 32x32 field with the maximum number of drones (32).
+I choose to use a unique 4x4 method t using water and fertilizer to do this instead of the commonly used straight path across (the more optimized method).  This is the Pumpkin description: 
+
+  
+
+ Pumpkins: 
+
+Pumpkins grow like carrots on tilled soil. Planting them costs carrots. 
+
+  
+
+When all the pumpkins in a square are fully grown, they will grow together to form a giant pumpkin. Unfortunately,
+pumpkins have a 20% chance of dying once they are fully grown, so you will need to replant the dead ones if you want them to merge. 
+
+  
+
+When a pumpkin dies, it leaves behind a dead pumpkin that won't drop anything when harvested. Planting a new plant in its place automatically removes the dead pumpkin,
+so there is no need to harvest it. can_harvest() always returns False on dead pumpkins. 
+
+The yield of a giant pumpkin depends on the size of the pumpkin. 
+
+A 1x1 pumpkin yields 111 = 1 pumpkins. A 2x2 pumpkin yields 222 = 8 pumpkins instead of 4. A 3x3 pumpkin yields 333 = 27 pumpkins instead of 9.
+A 4x4 pumpkin yields 444 = 64 pumpkins instead of 16. A 5x5 pumpkin yields 555 = 125 pumpkins instead of 25. An nxn pumpkin yields nn6 pumpkins for n >= 6. 
+
+It's a good idea to grow pumpkins at least 6x6 in size to get the full multiplier. 
+
+This means that even if you plant a pumpkin on every tile in a square, one of the pumpkins may die and prevent the mega pumpkin from growing. 
+
+ 
+
+Water: 
+
+  
+
+Plants grow faster when they are watered. The ground has a water level ranging from 0 to 1. 
+
+The function get_water() returns the water level of the ground beneath the drone. 
+
+  
+
+A plant's growth speed scales linearly from 1x at water level 0 to 5x at water level 1. 
+
+  
+
+The ground dries out over time. On average, it loses 1% of its current water per second, with some random variation.
+Maintaining a high water level consumes much more water than maintaining a low one. 
+
+  
+
+You can use water on your plants. One tank of water is automatically added to your inventory every 10 seconds. 
+
+Upgrading Unlocks.Watering will double the amount of water you get every 10 seconds. 
+
+  
+
+A tank holds 0.25 water. 
+
+  
+
+Call use_item(Items.Water) over any ground to water the ground. 
+
+ 
+
+Fertilizer: 
+
+At some point, waiting for plants to grow is no longer efficient enough. 
+
+As with water, you will automatically receive 1 fertilizer every 10 seconds. The amount doubles with each upgrade. 
+
+  
+
+Fertilizer can make plants grow instantly. use_item(Items.Fertilizer) reduces the remaining growing time of the plant under the drone by 2 seconds. 
+
+ 
+
+This has some side effects. 
+
+Plants grown with fertilizer will be infected. 
+
+  
+
+When a plant is infected, half of its yield is turned into Items.Weird_Substance when it is harvested. 
+
+Weird Substance can also be used on plants, which has the effect of toggling the infected status of the plant and all adjacent plants. 
+
+  
+
+If you call use_item(Items.Weird_Substance) on an infected plant, it will cure it; if you use it on a healthy plant, it will infect it. 
+
+  
+
+If you use it on an infected plant that has healthy neighbors, it will cure the plant but infect the neighbors and vice versa. 
+
+ 
+
+""" 
+
+ 
+
+
 #This file name is FinalPump
 
 import Pumpkin
