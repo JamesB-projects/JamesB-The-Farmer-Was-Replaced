@@ -1,0 +1,95 @@
+SIZE = 32
+
+
+# Harvest grass and till soil
+def HarvGrass():
+	for J in range(SIZE):
+		harvest()
+
+		if get_ground_type() == Grounds.Grassland:
+			till()
+
+		move(North)
+
+
+# Prepare the entire farm
+def HavryGrass():
+	for I in range(SIZE):
+
+		# Spawn available drones
+		if num_drones() < max_drones():
+			spawn_drone(HarvGrass)
+		else:
+			HarvGrass()
+
+		move(East)
+
+
+# Harvest and plant carrots
+def Harv():
+	for J in range(100000):
+		harvest()
+		plant(Entities.Carrot)
+		move(North)
+
+
+# Farm carrots across the map
+def Havry():
+	for I in range(SIZE):
+
+		# Spawn farming drones
+		if num_drones() < max_drones():
+			spawn_drone(Harv)
+		else:
+			Harv()
+
+		move(East)
+
+
+# Move to target coordinates
+def GoTo(X, Y):
+
+	while get_pos_x() != X or get_pos_y() != Y:
+
+		# Get current position
+		x = get_pos_x()
+		y = get_pos_y()
+
+		# Find horizontal distances
+		East_Distance = (X - x) % SIZE
+		West_Distance = (x - X) % SIZE
+
+		if x != X:
+
+			if East_Distance <= West_Distance:
+				move(East)
+			else:
+				move(West)
+
+		# Find vertical distances
+		North_Distance = (Y - y) % SIZE
+		South_Distance = (y - Y) % SIZE
+
+		if y != Y:
+
+			if North_Distance <= South_Distance:
+				move(North)
+			else:
+				move(South)
+
+
+# Reset position
+def reset():
+	GoTo(0, 0)
+
+
+# Prepare the farm
+reset()
+HavryGrass()
+
+# Start carrot farming
+Havry()
+
+# Farm with the main drone
+move(East)
+Harv()
