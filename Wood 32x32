@@ -1,9 +1,33 @@
+""" 
+
+This program harvests a 32x32 field with the maximum number of drones (32). This is the Wood description using alternating bushes and trees to optimize for growth: 
+
+Trees:  
+
+Trees are a better way to get wood than bushes. They give 5 wood each. Like bushes, they can be planted on grass or soil. 
+
+Trees like to have some space and planting them right next to each other will slow down their growth. The growing time is doubled for each tree that is on a tile directly to the north, east, west or south of it. So if you plant trees on every tile, they will take 222*2 = 16 times longer to grow 
+
+Bush: 
+
+Grass is nice because it grows automatically. All other plants have to be planted with the plant() function. The only plant you can plant right now is a bush. 
+
+You can pass the type of plant you want to plant to the function like this: 
+
+plant(Entities.Bush) 
+
+This will plant a bush under the drone. 
+
+  
+
+Call clear() to reset the farm to all grass and reset the drone position. 
+
+  
+
+It seems that if you grow more than one type of plant on the farm at the same time, you can sometimes get a higher yield. You'll need to research polyculture to learn more 
 
 
-
-
-
-
+""" 
 
 SIZE = 32
 
