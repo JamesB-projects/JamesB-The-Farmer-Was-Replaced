@@ -1,3 +1,9 @@
+""" 
+
+This program harvests a 32x32 field with the maximum number of drones (32). This is the hay description:  
+
+""" 
+
 SIZE = 32
 
 
