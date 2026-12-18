@@ -1,1 +1,100 @@
 
+import GenForPumk
+
+
+def pumky(OFF_X, OFF_Y):
+
+	# Get section coordinates
+	OFF_X *= 4
+	OFF_Y *= 4
+
+	Switch = True
+
+	# Track ready pumpkins
+	matrix = [
+		[False, False, False, False],
+		[False, False, False, False],
+		[False, False, False, False],
+		[False, False, False, False]
+	]
+
+	# Go to section
+	GenForPumk.GoTo(OFF_X, OFF_Y)
+
+	# Plant 4x4 pumpkins
+	for Y in range(4):
+		for X in range(4):
+
+			if get_entity_type() != Entities.Pumpkin:
+				plant(Entities.Pumpkin)
+
+			use_item(Items.Water)
+
+			# Move across the row
+			if X < 3:
+				if Switch:
+					move(East)
+				else:
+					move(West)
+
+		# Move to next row
+		if Y < 3:
+			move(North)
+
+		# Switch direction
+		Switch = not Switch
+
+	AllTrue = False
+
+	# Wait until all pumpkins are ready
+	while AllTrue == False:
+
+		AllTrue = True
+
+		for Y in range(4):
+			for X in range(4):
+
+				# Check unfinished pumpkins
+				if matrix[X][Y] == False:
+
+					GenForPumk.GoTo(OFF_X + X, OFF_Y + Y)
+
+					if can_harvest():
+						matrix[X][Y] = True
+
+					else:
+						AllTrue = False
+
+						# Replace dead pumpkins
+						if get_entity_type() != Entities.Pumpkin:
+							plant(Entities.Pumpkin)
+							use_item(Items.Water)
+
+						# Speed up growth
+						use_item(Items.Fertilizer)
+
+	# Help the next section
+	# Stay within map bounds
+	if OFF_Y + 4 < get_world_size() and OFF_X + 4 < get_world_size():
+
+		for Y in range(4):
+			for X in range(4):
+
+				GenForPumk.GoTo(OFF_X + X, OFF_Y + 4 + Y)
+
+				entity = get_entity_type()
+
+				# Replace dead pumpkins
+				if entity == Entities.Dead_Pumpkin:
+
+					plant(Entities.Pumpkin)
+					use_item(Items.Water)
+					use_item(Items.Fertilizer)
+
+				# Fertilize growing pumpkins
+				elif entity == Entities.Pumpkin:
+
+					if can_harvest() == False:
+						use_item(Items.Fertilizer)
+
+	return
